@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -46,8 +45,32 @@ button {
   font-size: 16px;
   font-weight: bold;
   margin-top: 15px;
+  cursor: pointer;
 }
 button:active { opacity: .7; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+details {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #999;
+}
+summary { cursor: pointer; }
+input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 10px;
+  border: 1px solid #333;
+  background: #111;
+  color: white;
+  font-size: 14px;
+}
+.btn-secondary {
+  background: #333;
+  padding: 12px;
+  font-size: 14px;
+  margin-top: 10px;
+}
 .track {
   display: flex;
   align-items: center;
@@ -76,10 +99,16 @@ footer { text-align: center; color: #666; font-size: 12px; padding: 20px; }
 
 <div class="card">
   <h3>Scrobbling status</h3>
-  <div class="status">● App interface ready</div>
-  <p class="sub">Cloud connection not configured yet</p>
-  <button onclick="sync()">Sync Now</button>
-  <p id="message" class="sub">Waiting for cloud service setup</p>
+  <div class="status">● Cloud scrobbler active</div>
+  <p class="sub">Auto-syncs via GitHub Actions</p>
+  <button id="sync-btn" onclick="sync()">Sync Now</button>
+  <p id="message" class="sub">Tap Sync Now to trigger an immediate scrobble</p>
+
+  <details>
+    <summary>GitHub Token Setup</summary>
+    <input id="gh-token" type="password" placeholder="Paste github_pat_... token">
+    <button class="btn-secondary" onclick="saveToken()">Save Token on Device</button>
+  </details>
 </div>
 
 <div class="card">
@@ -88,23 +117,68 @@ footer { text-align: center; color: #666; font-size: 12px; padding: 20px; }
     <div class="art">♫</div>
     <div>
       <b>Your tracks will appear here</b>
-      <div class="artist">Waiting for Last.fm connection</div>
+      <div class="artist">Check Last.fm after syncing</div>
     </div>
   </div>
 </div>
 
 <div class="card">
   <h3>Connections</h3>
-  <p>▶ YouTube Music <span style="color:#e66">Not connected</span></p>
-  <p>♫ Last.fm <span style="color:#e66">Not connected</span></p>
+  <p>▶ YouTube Music <span style="color:#68d391">Connected (Cloud)</span></p>
+  <p>♫ Last.fm <span style="color:#68d391">Connected (Cloud)</span></p>
 </div>
 
 <footer>YT Scrobbler · Personal music tracking</footer>
 
 <script>
-function sync() {
-  document.getElementById("message").textContent =
-    "Cloud sync will be enabled in the next setup stage.";
+const OWNER = "andremusicytapp";
+const REPO = "yt-scrobbler-app";
+const WORKFLOW = "scrobble.yml";
+
+function saveToken() {
+  const input = document.getElementById("gh-token");
+  const token = input.value.trim();
+  if (!token) return;
+  localStorage.setItem("gh_scrobble_token", token);
+  input.value = "";
+  document.getElementById("message").textContent = "Token saved on this device. Ready to sync!";
+}
+
+async function sync() {
+  const msg = document.getElementById("message");
+  const btn = document.getElementById("sync-btn");
+  const token = localStorage.getItem("gh_scrobble_token");
+
+  if (!token) {
+    msg.textContent = "Open 'GitHub Token Setup' below and save your token first.";
+    return;
+  }
+
+  btn.disabled = true;
+  msg.textContent = "Triggering cloud scrobbler...";
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
+      method: "POST",
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${token}`,
+        "X-GitHub-Api-Version": "2022-11-28"
+      },
+      body: JSON.stringify({ ref: "main" })
+    });
+
+    if (res.status === 204) {
+      msg.textContent = "Sync triggered! Check Last.fm in ~25 seconds.";
+    } else {
+      const err = await res.json();
+      msg.textContent = `Error (${res.status}): ${err.message}`;
+    }
+  } catch (e) {
+    msg.textContent = "Network error. Check your connection.";
+  } finally {
+    btn.disabled = false;
+  }
 }
 </script>
 </body>
