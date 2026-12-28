@@ -1,0 +1,39 @@
+name: Auto Scrobble YT Music
+
+on:
+  schedule:
+    - cron: '*/30 * * * *' # Runs every 30 minutes
+  workflow_dispatch:       # Allows you to trigger it manually anytime
+
+jobs:
+  scrobble:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore scrobble history database
+        uses: actions/cache@v4
+        with:
+          path: data.db
+          key: scrobble-db-${{ github.run_id }}
+          restore-keys: |
+            scrobble-db-
+
+      - name: Run YT Music Scrobbler
+        env:
+          LAST_FM_API: ${{ secrets.LAST_FM_API }}
+          LAST_FM_API_SECRET: ${{ secrets.LAST_FM_API_SECRET }}
+          LASTFM_SESSION: ${{ secrets.LASTFM_SESSION }}
+          YTMUSIC_COOKIE: ${{ secrets.YTMUSIC_COOKIE }}
+        run: python start.py
