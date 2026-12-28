@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111111">
+<title>YT Scrobbler</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #111;
+  color: white;
+  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  padding: 25px 18px;
+}
+header { text-align: center; padding: 20px 0; }
+.logo {
+  background: #d51022;
+  width: 65px;
+  height: 65px;
+  border-radius: 18px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+}
+h1 { font-size: 26px; margin-bottom: 5px; }
+.sub { color: #999; font-size: 14px; }
+.card {
+  background: #202020;
+  padding: 20px;
+  border-radius: 18px;
+  margin: 18px 0;
+}
+.status { color: #68d391; font-size: 14px; }
+button {
+  border: 0;
+  background: #d51022;
+  color: white;
+  border-radius: 14px;
+  padding: 17px;
+  width: 100%;
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+button:active { opacity: .7; }
+.track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #333;
+}
+.art {
+  width: 45px;
+  height: 45px;
+  border-radius: 10px;
+  background: #333;
+  display: grid;
+  place-items: center;
+}
+.artist { color: #999; font-size: 13px; margin-top: 4px; }
+footer { text-align: center; color: #666; font-size: 12px; padding: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">♫</div>
+  <h1>YT Scrobbler</h1>
+  <div class="sub">YouTube Music → Last.fm</div>
+</header>
+
+<div class="card">
+  <h3>Scrobbling status</h3>
+  <div class="status">● App interface ready</div>
+  <p class="sub">Cloud connection not configured yet</p>
+  <button onclick="sync()">Sync Now</button>
+  <p id="message" class="sub">Waiting for cloud service setup</p>
+</div>
+
+<div class="card">
+  <h3>Recently played</h3>
+  <div class="track">
+    <div class="art">♫</div>
+    <div>
+      <b>Your tracks will appear here</b>
+      <div class="artist">Waiting for Last.fm connection</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Connections</h3>
+  <p>▶ YouTube Music <span style="color:#e66">Not connected</span></p>
+  <p>♫ Last.fm <span style="color:#e66">Not connected</span></p>
+</div>
+
+<footer>YT Scrobbler · Personal music tracking</footer>
+
+<script>
+function sync() {
+  document.getElementById("message").textContent =
+    "Cloud sync will be enabled in the next setup stage.";
+}
+</script>
+</body>
+</html>
